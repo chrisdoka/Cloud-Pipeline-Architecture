@@ -1,0 +1,6 @@
+# torch + torchvision are installed in Dockerfile from https://download.pytorch.org/whl/cpu
+opencv-python-headless
+numpy
+pyyaml
+ultralytics
+kserve

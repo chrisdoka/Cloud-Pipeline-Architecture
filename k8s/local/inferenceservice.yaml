@@ -1,0 +1,30 @@
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: f1-brain
+spec:
+  predictor:
+    containers:
+      - name: kserve-container
+        image: f1-brain:local
+        imagePullPolicy: Never
+        command: ["python", "kserve_classifier.py"]
+        env:
+          - name: KSERVE_MODEL_NAME
+            value: "f1-brain"
+          - name: WORKER_CONFIG_PATH
+            value: "/app/config.yaml"
+        resources:
+          requests:
+            cpu: "500m"
+            memory: "2Gi"
+          limits:
+            cpu: "2000m"
+            memory: "4Gi"
+        volumeMounts:
+          - name: shared-clips
+            mountPath: /shared
+    volumes:
+      - name: shared-clips
+        persistentVolumeClaim:
+          claimName: f1-shared-pvc

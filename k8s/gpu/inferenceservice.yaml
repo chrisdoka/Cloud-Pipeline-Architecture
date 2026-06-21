@@ -1,0 +1,34 @@
+# GPU predictor for clusters with nvidia.com/gpu and GPU device plugin.
+# Use the same PVC name (f1-shared-pvc) as k8s/local — create the PVC once, then apply this ISVC.
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: f1-brain
+spec:
+  predictor:
+    containers:
+      - name: kserve-container
+        image: your-registry/f1-brain:latest
+        imagePullPolicy: IfNotPresent
+        command: ["python", "kserve_classifier.py"]
+        env:
+          - name: KSERVE_MODEL_NAME
+            value: "f1-brain"
+          - name: WORKER_CONFIG_PATH
+            value: "/app/config.yaml"
+        resources:
+          requests:
+            cpu: "1000m"
+            memory: "4Gi"
+            nvidia.com/gpu: "1"
+          limits:
+            cpu: "2000m"
+            memory: "8Gi"
+            nvidia.com/gpu: "1"
+        volumeMounts:
+          - name: shared-clips
+            mountPath: /shared
+    volumes:
+      - name: shared-clips
+        persistentVolumeClaim:
+          claimName: f1-shared-pvc

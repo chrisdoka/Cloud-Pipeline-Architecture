@@ -1,0 +1,3 @@
+# Local full pipeline (scout + trim + on-box classify): install both stacks.
+-r worker/requirements.txt
+-r kserve/requirements.txt

@@ -1,0 +1,77 @@
+video_path: "video.mp4"
+output_path: "output/"
+
+trim:
+  scout_timeline_path: "output/scout_timeline.json"
+  accidents_subdir: "accidents"
+  padding_seconds: 0.5
+  prevent_adjacent_export_overlap: true
+  min_clip_seconds: 3.0
+  post_expand_merge_seconds: 1.0
+  merge_overlapping_exports: true
+  max_clip_seconds: 5.0
+  split_long_windows: true
+  split_at_camera_cuts: true
+  split_on_deviation_valley: true
+  split_valley_max_fraction: 0.55
+  split_min_valley_seconds: 0.4
+  split_on_lateral_change: true
+  lateral_change_min_delta: 0.18
+  split_lateral_max_pair_seconds: 0.12
+
+segmentation:
+  mode: adaptive
+  min_duration: 3
+  max_duration: 30
+  deviation_threshold_mode: adaptive
+  deviation_threshold_adaptive_k: 1.2
+  deviation_threshold_adaptive_min: 0.25
+  deviation_threshold: 0.70
+  incident_merge_gap_seconds: 0.12
+  incident_between_windows_merge_seconds: 0
+  sample_every_n_frames: 2
+
+scout:
+  roi_top_fraction: 0.45
+  broadcast_min_baseline_hsv_dist: 32.0
+  broadcast_min_accident_hsv_dist: 22.0
+  broadcast_min_accident_samples: 2
+  broadcast_accumulation_threshold: 0.40
+  calibration_frames: 12
+  colour_weight: 0.6
+  texture_weight: 0.4
+  max_colour_dist: 100
+  max_texture_ratio: 5.0
+  max_texture_baseline_cap: 200.0
+  max_calib_colour_outlier_dist: 40.0
+  max_lateral_hsv_dist: 55
+  flow_variance_threshold: 8.0
+  max_flow_variance: 40.0
+
+high_risk:
+  model: "yolov8n.pt"
+  short_clip_max_secs: 30
+  sample_interval_short_secs: 5
+  sample_interval_long_secs: 10
+  min_sample_frames: 10
+  yolo_confidence: 0.25
+  collision_dist_px: 60.0
+  collision_min_vote_rate: 0.25
+  near_collision_min_vote_rate: 0.20
+  collision_max_size_ratio: 5.0
+  off_track_scout_threshold: 0.35
+  off_track_peak_ratio: 1.30
+  min_label_confidence: 0.50
+  off_track_min_sustained_fraction: 0.15
+  slight_off_track_max_sustained_fraction: 0.15
+  edge_margin_frac: 0.08
+  flow_variance_threshold: 4.0
+  flow_ang_var_threshold: 0.30
+  off_track_min_track_age: 2
+  off_track_min_vote_rate: 0.10
+  wheel_off_both_frac: 0.55
+  wheel_off_one_frac: 0.20
+  wheel_single_confirmed_min_rate: 0.40
+  path_c_min_sustained_fraction: 0.35
+  path_a_min_both_vote_rate: 0.50
+

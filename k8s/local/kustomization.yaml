@@ -1,0 +1,12 @@
+# Local / CPU-oriented stack. Requires KServe (and its deps) already installed on the cluster.
+# Build images (example):
+#   docker build -f kserve/Dockerfile -t f1-brain:local .
+#   docker build -f worker/Dockerfile -t f1-worker:local .
+# kind: kind load docker-image f1-brain:local && kind load docker-image f1-worker:local
+#
+# Worker runs: scripts/create-worker-job.sh '<VIDEO_URL>' [job-name]
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - pvc.yaml
+  - inferenceservice.yaml

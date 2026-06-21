@@ -1,0 +1,12 @@
+.git
+.gitignore
+__pycache__
+*.py[cod]
+*.mp4
+.pytest_cache
+.mypy_cache
+.kube
+*.md
+video3.mp4
+k8s
+scripts

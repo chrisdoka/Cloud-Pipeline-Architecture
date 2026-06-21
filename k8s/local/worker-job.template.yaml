@@ -1,0 +1,60 @@
+# Instantiated by scripts/create-worker-job.sh (do not kubectl apply this file directly).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: REPLACE_JOB_NAME
+  labels:
+    app: f1-worker-pipeline
+spec:
+  backoffLimit: 1
+  template:
+    metadata:
+      labels:
+        app: f1-worker-pipeline
+    spec:
+      restartPolicy: Never
+      initContainers:
+        - name: wait-for-classifier
+          image: curlimages/curl:8.5.0
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              url="http://f1-brain-predictor.default.svc.cluster.local/v1/models/f1-brain"
+              i=0
+              while [ "$i" -lt 120 ]; do
+                if curl -sf "$url" >/dev/null; then
+                  echo "classifier ready"
+                  exit 0
+                fi
+                echo "waiting for classifier ($url)..."
+                sleep 5
+                i=$((i + 1))
+              done
+              echo "timeout waiting for KServe predictor"
+              exit 1
+      containers:
+        - name: worker
+          image: f1-worker:local
+          imagePullPolicy: Never
+          command: ["python", "worker.py", "--config", "config.yaml"]
+          envFrom:
+            - configMapRef:
+                name: REPLACE_CM_NAME
+          env:
+            - name: CLASSIFIER_URL
+              value: "http://f1-brain-predictor.default.svc.cluster.local/v1/models/f1-brain:predict"
+            - name: OUTPUT_PATH_OVERRIDE
+              value: "/shared/output/REPLACE_JOB_NAME"
+            - name: CLIP_URL_BASE
+              value: "file:///shared/output/REPLACE_JOB_NAME/accidents"
+            - name: CLASSIFIER_TIMEOUT_SECONDS
+              value: "600"
+          volumeMounts:
+            - name: shared-clips
+              mountPath: /shared
+      volumes:
+        - name: shared-clips
+          persistentVolumeClaim:
+            claimName: f1-shared-pvc

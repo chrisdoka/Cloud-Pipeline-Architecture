@@ -1,0 +1,7 @@
+opencv-python
+numpy
+pyyaml
+scenedetect[opencv]
+moviepy
+yt-dlp
+imageio-ffmpeg

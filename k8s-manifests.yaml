@@ -1,0 +1,67 @@
+# Prefer k8s/local (Kustomize, CPU, PVC + Job) or k8s/gpu (GPU InferenceService only).
+# Build: docker build -f worker/Dockerfile -t your-registry/f1-worker:latest .
+#        docker build -f kserve/Dockerfile -t your-registry/f1-brain:latest .
+---
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: f1-brain
+spec:
+  predictor:
+    containers:
+      - name: kserve-container
+        image: your-registry/f1-brain:latest
+        imagePullPolicy: IfNotPresent
+        command: ["python", "kserve_classifier.py"]
+        env:
+          - name: KSERVE_MODEL_NAME
+            value: "f1-brain"
+          - name: WORKER_CONFIG_PATH
+            value: "/app/config.yaml"
+        resources:
+          requests:
+            cpu: "1000m"
+            memory: "4Gi"
+            nvidia.com/gpu: "1"
+          limits:
+            cpu: "2000m"
+            memory: "8Gi"
+            nvidia.com/gpu: "1"
+        volumeMounts:
+          - name: shared-clips
+            mountPath: /shared
+    volumes:
+      - name: shared-clips
+        persistentVolumeClaim:
+          claimName: f1-shared-pvc
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: f1-worker-job
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: worker
+          image: your-registry/f1-worker:latest
+          imagePullPolicy: IfNotPresent
+          command: ["python", "worker.py", "--config", "config.yaml"]
+          env:
+            - name: CLASSIFIER_URL
+              value: "http://f1-brain-predictor.default.svc.cluster.local/v1/models/f1-brain:predict"
+            - name: OUTPUT_PATH_OVERRIDE
+              value: "/shared/output"
+            - name: CLIP_URL_BASE
+              value: "file:///shared/output/accidents"
+            - name: CLASSIFIER_TIMEOUT_SECONDS
+              value: "180"
+          volumeMounts:
+            - name: shared-clips
+              mountPath: /shared
+      volumes:
+        - name: shared-clips
+          persistentVolumeClaim:
+            claimName: f1-shared-pvc
